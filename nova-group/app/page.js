@@ -6,6 +6,7 @@ import { Zap, Check, Phone, MessageSquare, Palette, Printer, ShieldCheck, Monito
 import MarqueeLogos from '../components/MarqueeLogos';
 import PortfolioSlider from '../components/PortfolioSlider';
 import LeadershipSection from '../components/LeadershipSection';
+import ReviewSection from '../components/ReviewSection';
 import AnimatedStatNumber from '../components/AnimatedStatNumber';
 import { fetchApi, getMediaUrl } from '../lib/api';
 
@@ -543,6 +544,9 @@ export default function HomePage() {
 
       {/* LEADERSHIP SECTION */}
       <LeadershipSection />
+
+      {/* CLIENT REVIEWS SECTION */}
+      <ReviewSection />
 
       {/* CTA BANNER */}
       <section className="cta-banner-section">
