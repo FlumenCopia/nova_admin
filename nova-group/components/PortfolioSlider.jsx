@@ -241,7 +241,18 @@ export default function PortfolioSlider() {
                     style={{ backgroundColor: 'rgba(25, 25, 30, 0.6)' }}
                     aria-hidden="true"
                   />
-                  <img src={item.image} alt={item.title} className="cat-card-img" loading="lazy" draggable={false} />
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="cat-card-img"
+                    loading="lazy"
+                    draggable={false}
+                    onError={(e) => {
+                      if (e.currentTarget.dataset.fallbackApplied) return;
+                      e.currentTarget.dataset.fallbackApplied = '1';
+                      e.currentTarget.src = '/mainhero1.png';
+                    }}
+                  />
                   <span className="cat-card-badge" style={item.isVacant ? { background: '#22c55e' } : {}}>
                     {item.badgeType}
                   </span>

@@ -86,18 +86,27 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static uploaded files with isolated Cross-Origin-Resource-Policy header
+const { getUploadsRoot, serveMediaFromGridFS } = require('./utils/mediaStorage');
+const uploadsRoot = getUploadsRoot();
+const bundledUploadsRoot = path.join(__dirname, '../uploads');
+
+const staticOptions = {
+  maxAge: '7d',
+  setHeaders: (res) => {
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  },
+};
+
+// Serve static uploaded files with isolated Cross-Origin-Resource-Policy header,
+// falling back to bundled assets and MongoDB GridFS if local disk was wiped on redeploy.
 const staticUploadsMiddleware = [
   (req, res, next) => {
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     next();
   },
-  express.static(path.join(__dirname, '../uploads'), {
-    maxAge: '7d',
-    setHeaders: (res) => {
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    },
-  }),
+  express.static(uploadsRoot, staticOptions),
+  ...(uploadsRoot !== bundledUploadsRoot ? [express.static(bundledUploadsRoot, staticOptions)] : []),
+  serveMediaFromGridFS,
 ];
 
 app.use('/uploads', staticUploadsMiddleware);

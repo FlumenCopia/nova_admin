@@ -1,7 +1,8 @@
 const multer = require('multer');
 const sharp = require('sharp');
 const path = require('path');
-const fs = require('fs');
+const crypto = require('crypto');
+const { saveMediaBuffer, deleteMediaByUrl } = require('../utils/mediaStorage');
 
 const storage = multer.memoryStorage();
 
@@ -19,88 +20,70 @@ const upload = multer({
   fileFilter,
 });
 
-// Middleware to process Portfolio image with Sharp
-const processPortfolioImage = async (req, res, next) => {
+/**
+ * Factory for single-image Sharp processing + durable disk/GridFS persistence.
+ */
+const createSingleImageProcessor = ({
+  subFolder,
+  prefix,
+  width,
+  height = null,
+  fit = 'inside',
+  position,
+  withoutEnlargement = true,
+  quality = 80,
+  errorLabel,
+  errorMessage,
+}) => async (req, res, next) => {
   if (!req.file) return next();
 
   try {
-    const filename = `portfolio-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
-    const targetFolder = path.join(__dirname, '../../uploads/portfolio');
+    const filename = `${prefix}-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
+    const resizeOptions = { fit, withoutEnlargement };
+    if (position) resizeOptions.position = position;
 
-    if (!fs.existsSync(targetFolder)) {
-      fs.mkdirSync(targetFolder, { recursive: true });
-    }
+    const buffer = await sharp(req.file.buffer, { limitInputPixels: 40000000 })
+      .resize(width, height, resizeOptions)
+      .webp({ quality })
+      .toBuffer();
 
-    const outputPath = path.join(targetFolder, filename);
-
-    await sharp(req.file.buffer, { limitInputPixels: 40000000 })
-      .resize(1600, null, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toFile(outputPath);
-
-    req.processedImageUrl = `/uploads/portfolio/${filename}`;
+    req.processedImageUrl = await saveMediaBuffer(subFolder, filename, buffer, 'image/webp');
     next();
   } catch (error) {
-    console.error('Sharp image processing error:', error);
-    return res.status(400).json({ success: false, message: 'Failed to process image file.' });
+    console.error(`${errorLabel}:`, error);
+    return res.status(400).json({ success: false, message: errorMessage });
   }
 };
+
+// Middleware to process Portfolio image with Sharp
+const processPortfolioImage = createSingleImageProcessor({
+  subFolder: 'portfolio',
+  prefix: 'portfolio',
+  width: 1600,
+  quality: 80,
+  errorLabel: 'Sharp image processing error',
+  errorMessage: 'Failed to process image file.',
+});
 
 // Middleware to process Client Logo image with Sharp
-const processClientLogoImage = async (req, res, next) => {
-  if (!req.file) return next();
-
-  try {
-    const filename = `client-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
-    const targetFolder = path.join(__dirname, '../../uploads/clients');
-
-    if (!fs.existsSync(targetFolder)) {
-      fs.mkdirSync(targetFolder, { recursive: true });
-    }
-
-    const outputPath = path.join(targetFolder, filename);
-
-    await sharp(req.file.buffer, { limitInputPixels: 40000000 })
-      .resize(400, null, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toFile(outputPath);
-
-    req.processedImageUrl = `/uploads/clients/${filename}`;
-    next();
-  } catch (error) {
-    console.error('Sharp client logo processing error:', error);
-    return res.status(400).json({ success: false, message: 'Failed to process client logo image.' });
-  }
-};
+const processClientLogoImage = createSingleImageProcessor({
+  subFolder: 'clients',
+  prefix: 'client',
+  width: 400,
+  quality: 85,
+  errorLabel: 'Sharp client logo processing error',
+  errorMessage: 'Failed to process client logo image.',
+});
 
 // Middleware to process Hero Banner image with Sharp
-const processBannerImage = async (req, res, next) => {
-  if (!req.file) return next();
-
-  try {
-    const filename = `banner-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
-    const targetFolder = path.join(__dirname, '../../uploads/banners');
-
-    if (!fs.existsSync(targetFolder)) {
-      fs.mkdirSync(targetFolder, { recursive: true });
-    }
-
-    const outputPath = path.join(targetFolder, filename);
-
-    await sharp(req.file.buffer, { limitInputPixels: 40000000 })
-      .resize(2560, null, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toFile(outputPath);
-
-    req.processedImageUrl = `/uploads/banners/${filename}`;
-    next();
-  } catch (error) {
-    console.error('Sharp banner processing error:', error);
-    return res.status(400).json({ success: false, message: 'Failed to process banner image.' });
-  }
-};
-
-const crypto = require('crypto');
+const processBannerImage = createSingleImageProcessor({
+  subFolder: 'banners',
+  prefix: 'banner',
+  width: 2560,
+  quality: 85,
+  errorLabel: 'Sharp banner processing error',
+  errorMessage: 'Failed to process banner image.',
+});
 
 // Gallery-specific file filter (static JPEG, PNG, WebP only; rejects animated GIFs)
 const GALLERY_ALLOWED_EXTS = /\.(jpe?g|png|webp)$/i;
@@ -150,27 +133,19 @@ const processMultiplePortfolioImages = async (req, res, next) => {
     return res.status(400).json({ success: false, message: 'No image files provided.' });
   }
 
-  const targetFolder = path.join(__dirname, '../../uploads/portfolio');
-  try {
-    await fs.promises.mkdir(targetFolder, { recursive: true });
-  } catch (dirErr) {
-    console.error('Directory creation error:', dirErr);
-    return res.status(500).json({ success: false, message: 'Internal server error preparing upload directory.' });
-  }
-
-  const createdFiles = [];
+  const savedUrls = [];
   const processedImages = [];
 
   try {
+    // Process all buffers first so corrupt inputs fail before persisting anything
+    const prepared = [];
     for (const file of req.files) {
       if (!file.buffer || file.buffer.length === 0) {
         throw new Error('Zero-byte or empty image file rejected.');
       }
 
       const safeFilename = `portfolio-${Date.now()}-${crypto.randomBytes(8).toString('hex')}.webp`;
-      const outputPath = path.join(targetFolder, safeFilename);
-
-      await sharp(file.buffer, { limitInputPixels: 40000000 })
+      const buffer = await sharp(file.buffer, { limitInputPixels: 40000000 })
         .rotate()
         .resize({
           width: 1600,
@@ -178,12 +153,17 @@ const processMultiplePortfolioImages = async (req, res, next) => {
           withoutEnlargement: true,
         })
         .webp({ quality: 80 })
-        .toFile(outputPath);
+        .toBuffer();
 
-      createdFiles.push(outputPath);
+      prepared.push({ filename: safeFilename, buffer });
+    }
+
+    for (const item of prepared) {
+      const url = await saveMediaBuffer('portfolio', item.filename, item.buffer, 'image/webp');
+      savedUrls.push(url);
       processedImages.push({
-        url: `/uploads/portfolio/${safeFilename}`,
-        filename: safeFilename,
+        url,
+        filename: item.filename,
       });
     }
 
@@ -193,13 +173,10 @@ const processMultiplePortfolioImages = async (req, res, next) => {
   } catch (error) {
     console.error('Sharp multiple image processing error:', error.message || error);
 
-    // Roll back all newly created files asynchronously
-    for (const filePath of createdFiles) {
-      try {
-        await fs.promises.unlink(filePath);
-      } catch (unlinkErr) {
-        console.error('Rollback unlink error for:', filePath, unlinkErr.message);
-      }
+    for (const url of savedUrls) {
+      await deleteMediaByUrl(url).catch((unlinkErr) => {
+        console.error('Rollback delete error for:', url, unlinkErr.message);
+      });
     }
 
     const safeMsg = error.message && (error.message.includes('Zero-byte') || error.message.includes('not supported'))
@@ -211,59 +188,29 @@ const processMultiplePortfolioImages = async (req, res, next) => {
 };
 
 // Middleware to process Founder Showcase / Award slide image with Sharp
-const processFounderSlideImage = async (req, res, next) => {
-  if (!req.file) return next();
-
-  try {
-    const filename = `founder-slide-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
-    const targetFolder = path.join(__dirname, '../../uploads/founder');
-
-    if (!fs.existsSync(targetFolder)) {
-      fs.mkdirSync(targetFolder, { recursive: true });
-    }
-
-    const outputPath = path.join(targetFolder, filename);
-
-    // Use fit: 'inside' withoutEnlargement so full banners and wide posters are NEVER cropped on sides or top/bottom
-    await sharp(req.file.buffer, { limitInputPixels: 40000000 })
-      .resize(2560, 1440, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 92 })
-      .toFile(outputPath);
-
-    req.processedImageUrl = `/uploads/founder/${filename}`;
-    next();
-  } catch (error) {
-    console.error('Sharp founder slide processing error:', error);
-    return res.status(400).json({ success: false, message: 'Failed to process founder showcase image.' });
-  }
-};
+const processFounderSlideImage = createSingleImageProcessor({
+  subFolder: 'founder',
+  prefix: 'founder-slide',
+  width: 2560,
+  height: 1440,
+  quality: 92,
+  errorLabel: 'Sharp founder slide processing error',
+  errorMessage: 'Failed to process founder showcase image.',
+});
 
 // Middleware to process Blog Cover image with Sharp
-const processBlogCoverImage = async (req, res, next) => {
-  if (!req.file) return next();
-
-  try {
-    const filename = `blog-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
-    const targetFolder = path.join(__dirname, '../../uploads/blog');
-
-    if (!fs.existsSync(targetFolder)) {
-      fs.mkdirSync(targetFolder, { recursive: true });
-    }
-
-    const outputPath = path.join(targetFolder, filename);
-
-    await sharp(req.file.buffer, { limitInputPixels: 40000000 })
-      .resize(1600, 900, { fit: 'cover', position: 'center' })
-      .webp({ quality: 85 })
-      .toFile(outputPath);
-
-    req.processedImageUrl = `/uploads/blog/${filename}`;
-    next();
-  } catch (error) {
-    console.error('Sharp blog image processing error:', error);
-    return res.status(400).json({ success: false, message: 'Failed to process blog cover image.' });
-  }
-};
+const processBlogCoverImage = createSingleImageProcessor({
+  subFolder: 'blog',
+  prefix: 'blog',
+  width: 1600,
+  height: 900,
+  fit: 'cover',
+  position: 'center',
+  withoutEnlargement: false,
+  quality: 85,
+  errorLabel: 'Sharp blog image processing error',
+  errorMessage: 'Failed to process blog cover image.',
+});
 
 module.exports = {
   uploadSingle: upload.single('image'),

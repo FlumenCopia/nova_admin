@@ -1,5 +1,6 @@
 const { BlogPost } = require('../models');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const { deleteMediaByUrl } = require('../utils/mediaStorage');
 
 // Authoritative default seed articles for high Google SERP & AI search rankings in Kerala OOH
 const SEED_BLOG_POSTS = [
@@ -409,6 +410,10 @@ const deleteBlog = async (req, res) => {
     const post = await BlogPost.findByIdAndDelete(id);
     if (!post) {
       return res.status(404).json({ success: false, message: 'Blog post not found.' });
+    }
+
+    if (post.coverImage && post.coverImage.startsWith('/uploads/blog/')) {
+      await deleteMediaByUrl(post.coverImage);
     }
 
     return res.status(200).json({

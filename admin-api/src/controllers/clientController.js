@@ -1,7 +1,6 @@
 const { ClientLogo } = require('../models');
-const path = require('path');
-const fs = require('fs');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const { deleteMediaByUrl } = require('../utils/mediaStorage');
 
 const getPublicClients = async (req, res) => {
   try {
@@ -63,11 +62,7 @@ const deleteClientLogo = async (req, res) => {
     }
 
     if (existing.logoUrl && existing.logoUrl.startsWith('/uploads/clients/')) {
-      const uploadsBase = path.resolve(__dirname, '../../uploads/clients');
-      const filePath = path.resolve(__dirname, '../../', existing.logoUrl.replace(/^\/+/, ''));
-      if (filePath.startsWith(uploadsBase) && fs.existsSync(filePath)) {
-        try { fs.unlinkSync(filePath); } catch (e) { console.error('Error removing file:', e); }
-      }
+      await deleteMediaByUrl(existing.logoUrl);
     }
 
     await ClientLogo.findByIdAndDelete(id);

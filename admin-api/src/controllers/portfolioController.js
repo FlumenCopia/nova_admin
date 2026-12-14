@@ -1,7 +1,7 @@
 const { PortfolioItem } = require('../models');
 const path = require('path');
-const fs = require('fs');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const { deleteMediaByUrl, listMediaInFolder } = require('../utils/mediaStorage');
 
 const STRICT_INT_REGEX = /^[1-9]\d*$/;
 
@@ -325,11 +325,7 @@ const deletePortfolioItem = async (req, res) => {
     }
 
     if (existing.imageUrl && existing.imageUrl.startsWith('/uploads/portfolio/')) {
-      const uploadsBase = path.resolve(__dirname, '../../uploads/portfolio');
-      const filePath = path.resolve(__dirname, '../../', existing.imageUrl.replace(/^\/+/, ''));
-      if (filePath.startsWith(uploadsBase) && fs.existsSync(filePath)) {
-        try { fs.unlinkSync(filePath); } catch (e) { console.error('Error removing file:', e); }
-      }
+      await deleteMediaByUrl(existing.imageUrl);
     }
 
     await PortfolioItem.findByIdAndDelete(id);
@@ -343,18 +339,8 @@ const deletePortfolioItem = async (req, res) => {
 
 const getMediaLibrary = async (req, res) => {
   try {
-    const targetFolder = path.join(__dirname, '../../uploads/portfolio');
-
-    let files = [];
-    try {
-      files = await fs.promises.readdir(targetFolder);
-    } catch (err) {
-      if (err.code === 'ENOENT') {
-        return res.status(200).json({ success: true, data: [] });
-      }
-      console.error('Readdir portfolio error:', err.message);
-      return res.status(500).json({ success: false, message: 'Failed to access media directory.' });
-    }
+    const ALLOWED_MEDIA_EXTS = new Set(['.webp', '.jpg', '.jpeg', '.png', '.gif', '.avif']);
+    const files = await listMediaInFolder('portfolio', ALLOWED_MEDIA_EXTS);
 
     // Fetch existing portfolio items for category & title metadata derivation
     const dbItems = await PortfolioItem.find().select('title category imageUrl createdAt');
@@ -378,32 +364,17 @@ const getMediaLibrary = async (req, res) => {
       }
     }
 
-    const ALLOWED_MEDIA_EXTS = new Set(['.webp', '.jpg', '.jpeg', '.png', '.gif', '.avif']);
-    const mediaList = [];
-
-    for (const file of files) {
-      if (file.startsWith('.')) continue; // ignore hidden / .gitkeep
-      const ext = path.extname(file).toLowerCase();
-      if (!ALLOWED_MEDIA_EXTS.has(ext)) continue;
-
-      const fullPath = path.join(targetFolder, file);
-      try {
-        const stats = await fs.promises.stat(fullPath);
-        if (!stats.isFile()) continue;
-
-        const dbMatch = dbItemMap.get(file);
-        mediaList.push({
-          id: dbMatch ? dbMatch.id : null,
-          url: `/uploads/portfolio/${file}`,
-          filename: file,
-          title: dbMatch ? dbMatch.title : null,
-          category: dbMatch ? dbMatch.category : null,
-          createdAt: dbMatch && dbMatch.createdAt ? dbMatch.createdAt : stats.mtime,
-        });
-      } catch (statErr) {
-        console.error('Stat error for file:', file, statErr.message);
-      }
-    }
+    const mediaList = files.map((fileEntry) => {
+      const dbMatch = dbItemMap.get(fileEntry.filename);
+      return {
+        id: dbMatch ? dbMatch.id : null,
+        url: fileEntry.url,
+        filename: fileEntry.filename,
+        title: dbMatch ? dbMatch.title : null,
+        category: dbMatch ? dbMatch.category : null,
+        createdAt: dbMatch && dbMatch.createdAt ? dbMatch.createdAt : fileEntry.mtime,
+      };
+    });
 
     // Sort newest first
     mediaList.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

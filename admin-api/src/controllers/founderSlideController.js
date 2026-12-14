@@ -1,6 +1,5 @@
-const path = require('path');
-const fs = require('fs');
 const { FounderSlide } = require('../models');
+const { deleteMediaByUrl } = require('../utils/mediaStorage');
 
 const DEFAULT_SLIDES = [
   {
@@ -237,12 +236,9 @@ const deleteSlide = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Founder slide not found.' });
     }
 
-    // If local uploaded image in uploads/founder, remove file
+    // If local/GridFS uploaded image in uploads/founder, remove asset
     if (slide.imageUrl && slide.imageUrl.startsWith('/uploads/founder/')) {
-      const filePath = path.join(__dirname, '../..', slide.imageUrl);
-      if (fs.existsSync(filePath)) {
-        fs.unlink(filePath, () => {});
-      }
+      await deleteMediaByUrl(slide.imageUrl);
     }
 
     await FounderSlide.findByIdAndDelete(id);

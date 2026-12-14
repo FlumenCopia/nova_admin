@@ -214,7 +214,11 @@ export default function GalleryGrid({ onOpenModal }) {
                   loading="lazy"
                   decoding="async"
                   className="listing-img"
-                  onError={(e) => { e.target.src = '/mainhero1.png'; }}
+                  onError={(e) => {
+                    if (e.currentTarget.dataset.fallbackApplied) return;
+                    e.currentTarget.dataset.fallbackApplied = '1';
+                    e.currentTarget.src = '/mainhero1.png';
+                  }}
                 />
                 <span className="listing-badge-type">{item.badgeType}</span>
                 <span className="listing-badge-status">
