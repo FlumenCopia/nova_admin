@@ -9,7 +9,15 @@ export default function GalleryGrid({ onOpenModal }) {
   const [campaignsList, setCampaignsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [lightboxImg, setLightboxImg] = useState(null);
+  const [failedIds, setFailedIds] = useState(() => new Set());
   const filterPillsRef = useRef(null);
+
+  const resolvePortfolioImage = (rawUrl) => {
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed.includes('placeholder.webp')) return null;
+    return getMediaUrl(trimmed, null);
+  };
 
   useEffect(() => {
     async function fetchDynamicPortfolio() {
@@ -23,7 +31,7 @@ export default function GalleryGrid({ onOpenModal }) {
             badgeType: item.badgeType || 'Billboard',
             badgeStatus: item.badgeStatus || 'Prime Location',
             priceRowTitle: item.location || 'Highway Junction',
-            image: getMediaUrl(item.imageUrl, '/mainhero1.png'),
+            image: resolvePortfolioImage(item.imageUrl),
             specs: Array.isArray(item.specs) ? item.specs : [],
             serviceName: item.serviceName || item.title,
             isVacant: Boolean(item.isVacant),
@@ -196,37 +204,51 @@ export default function GalleryGrid({ onOpenModal }) {
         </div>
       ) : (
         <div className="gallery-grid" id="properties-container">
-          {displayedCampaigns.map((item) => (
+          {displayedCampaigns.map((item) => {
+            const hasValidImage = Boolean(item.image) && !failedIds.has(item.id);
+            return (
             <div key={item.id} className="property-listing-card" data-category={item.category}>
-              <div
-                className="listing-media"
-                style={{ cursor: 'pointer' }}
-                onClick={() => setLightboxImg(item.image)}
-              >
+              {hasValidImage && (
                 <div
-                  className="listing-img-blur"
-                  style={{ backgroundColor: 'rgba(20, 20, 25, 0.6)' }}
-                  aria-hidden="true"
-                />
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="listing-img"
-                  onError={(e) => {
-                    if (e.currentTarget.dataset.fallbackApplied) return;
-                    e.currentTarget.dataset.fallbackApplied = '1';
-                    e.currentTarget.src = '/mainhero1.png';
-                  }}
-                />
-                <span className="listing-badge-type">{item.badgeType}</span>
-                <span className="listing-badge-status">
-                  {item.location || item.badgeStatus || 'Location'}
-                </span>
-              </div>
+                  className="listing-media"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => setLightboxImg(item.image)}
+                >
+                  <div
+                    className="listing-img-blur"
+                    style={{ backgroundColor: 'rgba(20, 20, 25, 0.6)' }}
+                    aria-hidden="true"
+                  />
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="listing-img"
+                    onError={() => {
+                      setFailedIds((prev) => {
+                        if (prev.has(item.id)) return prev;
+                        const next = new Set(prev);
+                        next.add(item.id);
+                        return next;
+                      });
+                    }}
+                  />
+                  <span className="listing-badge-type">{item.badgeType}</span>
+                  <span className="listing-badge-status">
+                    {item.location || item.badgeStatus || 'Location'}
+                  </span>
+                </div>
+              )}
 
               <div className="listing-content">
+                {!hasValidImage && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' }}>
+                    <span className="listing-badge-type" style={{ position: 'static', boxShadow: 'none' }}>
+                      {item.badgeType}
+                    </span>
+                  </div>
+                )}
                 <div className="listing-price-row">
                   <span className="listing-price">
                     {item.location || item.priceRowTitle}
@@ -277,7 +299,8 @@ export default function GalleryGrid({ onOpenModal }) {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

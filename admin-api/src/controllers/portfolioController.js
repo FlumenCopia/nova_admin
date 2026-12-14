@@ -209,9 +209,9 @@ const createPortfolioItem = async (req, res) => {
       order,
     } = req.body;
 
-    let imageUrl = req.processedImageUrl || req.body.imageUrl;
-    if (!imageUrl) {
-      imageUrl = '/uploads/portfolio/placeholder.webp';
+    let imageUrl = req.processedImageUrl || req.body.imageUrl || '';
+    if (typeof imageUrl === 'string' && imageUrl.includes('placeholder.webp')) {
+      imageUrl = '';
     }
 
     const parsedSpecs = Array.isArray(specs)

@@ -8,7 +8,8 @@ import { fetchApi, getMediaUrl } from '../lib/api';
 export default function PortfolioSlider() {
   const [campaignsList, setCampaignsList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const featuredCampaigns = campaignsList.slice(0, 8);
+  const [failedIds, setFailedIds] = useState(() => new Set());
+  const featuredCampaigns = campaignsList.filter((c) => c.image && !failedIds.has(c.id)).slice(0, 8);
   const sliderRef = useRef(null);
   const timerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -24,14 +25,14 @@ export default function PortfolioSlider() {
   useEffect(() => {
     async function loadDynamicPortfolio() {
       try {
-        const json = await fetchApi('/public/portfolio?limit=8');
+        const json = await fetchApi('/public/portfolio?limit=24');
         if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
           const mapped = json.data.map((item, idx) => ({
             id: item.id || `api-slide-${idx}`,
             title: item.title,
             subtitle: item.location || 'Prime Location, Kerala',
             badgeType: item.badgeType || 'Billboard',
-            image: getMediaUrl(item.imageUrl, '/mainhero1.png'),
+            image: item.imageUrl && !String(item.imageUrl).includes('placeholder.webp') ? getMediaUrl(item.imageUrl, null) : null,
             isVacant: item.isVacant,
           }));
           setCampaignsList(mapped);
@@ -247,10 +248,13 @@ export default function PortfolioSlider() {
                     className="cat-card-img"
                     loading="lazy"
                     draggable={false}
-                    onError={(e) => {
-                      if (e.currentTarget.dataset.fallbackApplied) return;
-                      e.currentTarget.dataset.fallbackApplied = '1';
-                      e.currentTarget.src = '/mainhero1.png';
+                    onError={() => {
+                      setFailedIds((prev) => {
+                        if (prev.has(item.id)) return prev;
+                        const next = new Set(prev);
+                        next.add(item.id);
+                        return next;
+                      });
                     }}
                   />
                   <span className="cat-card-badge" style={item.isVacant ? { background: '#22c55e' } : {}}>
