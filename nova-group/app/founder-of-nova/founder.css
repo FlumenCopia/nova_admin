@@ -439,10 +439,10 @@ button {
 }
 
 .hero-title {
-  font-size: clamp(2.4rem, 3.8vw, 3.4rem);
-  font-weight: 900;
-  line-height: 1.12;
-  letter-spacing: -0.8px;
+  font-size: clamp(1.95rem, 3.2vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
   color: var(--text-primary);
   margin-bottom: 18px;
 }
@@ -737,10 +737,10 @@ button {
 }
 
 .section-heading-sm {
-  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-  font-weight: 800;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  font-weight: 500;
   color: var(--text-primary);
-  letter-spacing: -0.4px;
+  letter-spacing: -0.3px;
   margin-top: 4px;
   margin-bottom: 6px;
 }
@@ -999,9 +999,9 @@ button {
 .dot-red { background-color: var(--primary); }
 
 .overview-title {
-  font-size: clamp(1.8rem, 2.7vw, 2.3rem);
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.3px;
   margin-bottom: 16px;
 }
 
@@ -1274,8 +1274,8 @@ button {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
   justify-items: center;
-  gap: 32px 28px;
-  max-width: 1180px;
+  gap: 36px 26px;
+  max-width: 1240px;
   margin: 0 auto;
 }
 
@@ -1284,8 +1284,8 @@ button {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 60px;
-  padding: 6px 8px;
+  height: 84px;
+  padding: 6px 10px;
   transition: transform 0.25s ease;
 }
 
@@ -1294,8 +1294,8 @@ button {
 }
 
 .partner-logo-img {
-  max-height: 44px;
-  max-width: 140px;
+  max-height: 68px;
+  max-width: 180px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -1309,7 +1309,7 @@ button {
 }
 
 .partners-swiper-section {
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 40px auto 0;
   padding-top: 26px;
   border-top: 1px solid var(--border);
@@ -1379,8 +1379,8 @@ button {
 
 .partners-swiper-item {
   flex: 0 0 auto;
-  width: 160px;
-  height: 58px;
+  width: 190px;
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1712,8 +1712,8 @@ button {
 }
 
 .section-heading {
-  font-size: 1.9rem;
-  font-weight: 700;
+  font-size: 1.6rem;
+  font-weight: 500;
 }
 
 .section-desc {
@@ -2073,9 +2073,9 @@ button {
 }
 
 .contact-title {
-  font-size: clamp(1.8rem, 2.8vw, 2.3rem);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.25;
   margin-bottom: 10px;
 }
 
@@ -2324,7 +2324,7 @@ button {
   }
 
   .hero-title {
-    font-size: clamp(1.8rem, 6.5vw, 2.5rem);
+    font-size: clamp(1.55rem, 5.5vw, 2.1rem);
     margin-bottom: 14px;
   }
 
