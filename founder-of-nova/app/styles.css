@@ -1249,16 +1249,15 @@ button {
 }
 
 /* ==========================================================================
-   PARTNERS / CLIENT STRIP (Official Logotypes from novations-seven.vercel.app)
+   PARTNERS / CLIENT WALL (Clean Fixed 4-Column Brand Grid)
    ========================================================================== */
 .partners-section {
-  padding: 36px 0 32px 0;
+  padding: 56px 20px;
   text-align: center;
-  overflow: hidden;
 }
 
 .partners-title-wrap {
-  margin-bottom: 28px;
+  margin-bottom: 40px;
 }
 
 .partners-title {
@@ -1270,59 +1269,141 @@ button {
   display: inline-block;
 }
 
-.partners-marquee-container {
-  overflow: hidden;
-  white-space: nowrap;
-  width: 100%;
-  position: relative;
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  padding: 10px 0;
-}
-
-.partners-marquee-track {
-  display: inline-flex;
+.partners-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  gap: 52px;
-  width: max-content;
-  animation: marqueeLoop 28s linear infinite;
-}
-
-.partners-marquee-track:hover {
-  animation-play-state: paused;
-}
-
-@keyframes marqueeLoop {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  justify-items: center;
+  gap: 40px 44px;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
 .partner-logo-item {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  height: 52px;
-  opacity: 0.95;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  flex-shrink: 0;
-  cursor: pointer;
+  width: 100%;
+  height: 64px;
+  padding: 6px 12px;
+  transition: transform 0.25s ease;
 }
 
 .partner-logo-item:hover {
-  opacity: 1;
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .partner-logo-img {
-  max-height: 48px;
+  max-height: 46px;
   max-width: 150px;
+  width: auto;
+  height: auto;
   object-fit: contain;
-  filter: grayscale(0%);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
 
 [data-theme="dark"] .partner-logo-img {
-  filter: brightness(1.2);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.partners-swiper-section {
+  max-width: 960px;
+  margin: 40px auto 0;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.partners-swiper-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.partners-swiper-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.partners-swiper-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.partners-swiper-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.partners-swiper-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.partners-swiper-track {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px 4px;
+  cursor: grab;
+  user-select: none;
+}
+
+.partners-swiper-track::-webkit-scrollbar {
+  display: none;
+}
+
+.partners-swiper-track:active {
+  cursor: grabbing;
+}
+
+.partners-swiper-item {
+  flex: 0 0 auto;
+  width: 160px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: start;
+  transition: transform 0.25s ease;
+}
+
+.partners-swiper-item:hover {
+  transform: scale(1.06);
+}
+
+@media (max-width: 900px) {
+  .partners-logo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .partners-logo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
 }
 
 
