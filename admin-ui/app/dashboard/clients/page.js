@@ -181,103 +181,98 @@ export default function ClientLogosPage() {
     <>
       <Toast message={toastMsg} onClose={() => setToastMsg('')} />
 
-      <div className="page-header" style={{ marginBottom: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="page-header" style={{ marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Client & Partner Logos</h1>
-          <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
-            {clients.length} total logos • <strong>{featuredCount}</strong> marked for Main Showcase grid (unmarked logos appear in bottom swiper)
+          <h1 style={{ fontSize: '1.35rem', fontWeight: 700, margin: 0 }}>Client &amp; Partner Logos</h1>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.82rem', marginTop: '2px' }}>
+            {clients.length} total • <strong>{featuredCount}</strong> marked for Main Showcase (unmarked in bottom swiper)
           </p>
         </div>
 
-        <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
+        <div className="page-header-actions" style={{ display: 'flex', gap: '8px' }}>
           <a
             href={`${PUBLIC_SITE_URL}/#partners`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary"
-            style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.82rem' }}
           >
-            <span>View Live Marquee</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <span>View Live</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
               <polyline points="15 3 21 3 21 9"></polyline>
               <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
           </a>
-          <button onClick={() => setIsModalOpen(true)} className="btn-primary">
+          <button onClick={() => setIsModalOpen(true)} className="btn-primary" style={{ padding: '7px 14px', fontSize: '0.82rem' }}>
             + Add Client Logo
           </button>
         </div>
       </div>
 
-      {/* MARQUEE SECTION TITLE SETTINGS CARD */}
-      <div className="card" style={{ padding: '24px', marginBottom: '24px', borderLeft: '4px solid #dc2626' }}>
-        <form onSubmit={handleSaveTitle} style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '280px' }}>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-secondary)' }}>
-              Marquee Section Title
-            </label>
-            <input
-              type="text"
-              value={partnersTitle}
-              onChange={(e) => setPartnersTitle(e.target.value)}
-              placeholder="e.g. OUR ESTEEMED CLIENTS & BRAND PARTNERS"
-              required
-              className="input-field"
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--color-border)', fontSize: '0.92rem' }}
-            />
-          </div>
+      {/* COMPACT SECTION TITLE + SEARCH & FILTER BAR */}
+      <div className="card" style={{ padding: '10px 14px', marginBottom: '16px', borderLeft: '3px solid #dc2626', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <form onSubmit={handleSaveTitle} style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+            Section Title:
+          </span>
+          <input
+            type="text"
+            value={partnersTitle}
+            onChange={(e) => setPartnersTitle(e.target.value)}
+            placeholder="e.g. OUR ESTEEMED CLIENTS & BRAND PARTNERS"
+            required
+            className="input-field"
+            style={{ flex: 1, minWidth: '220px', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', fontSize: '0.84rem' }}
+          />
           <button
             type="submit"
             disabled={savingTitle}
             className="btn-primary"
-            style={{ padding: '10px 22px', fontSize: '0.88rem' }}
+            style={{ padding: '6px 14px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
           >
-            {savingTitle ? 'Saving Title...' : 'Save Marquee Title'}
+            {savingTitle ? 'Saving...' : 'Save Title'}
           </button>
         </form>
-      </div>
 
-      {/* SEARCH & FILTER TOOLBAR */}
-      <div className="card" style={{ padding: '16px', marginBottom: '24px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ flex: 1, minWidth: '240px', position: 'relative' }}>
-          <input
-            type="text"
-            placeholder="Search client logos by name..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="input-field"
-            style={{ width: '100%', padding: '10px 36px 10px 14px', borderRadius: '8px', border: '1px solid var(--color-border)', fontSize: '0.9rem' }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              style={{
-                position: 'absolute',
-                right: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: 'var(--color-text-muted)',
-                cursor: 'pointer',
-                fontSize: '1.1rem',
-                lineHeight: 1,
-                padding: '2px 6px',
-              }}
-            >
-              ×
-            </button>
-          )}
-        </div>
-        <div style={{ minWidth: '210px' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ flex: 1, minWidth: '200px', position: 'relative' }}>
+            <input
+              type="text"
+              placeholder="Search client logos by name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="input-field"
+              style={{ width: '100%', padding: '6px 30px 6px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', fontSize: '0.84rem' }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                style={{
+                  position: 'absolute',
+                  right: '8px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--color-text-muted)',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  lineHeight: 1,
+                  padding: '2px 4px',
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
           <select
             value={showcaseFilter}
             onChange={(e) => setShowcaseFilter(e.target.value)}
             className="input-field"
-            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--color-border)', fontSize: '0.9rem' }}
+            style={{ minWidth: '185px', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', fontSize: '0.84rem' }}
           >
             <option value="all">All Logos ({clients.length})</option>
             <option value="featured">Main Showcase ({featuredCount})</option>
