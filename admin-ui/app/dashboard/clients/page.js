@@ -14,6 +14,10 @@ export default function ClientLogosPage() {
   const [partnersTitle, setPartnersTitle] = useState('OUR ESTEEMED CLIENTS & BRAND PARTNERS');
   const [savingTitle, setSavingTitle] = useState(false);
 
+  // Search & Filter State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showcaseFilter, setShowcaseFilter] = useState('all');
+
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [name, setName] = useState('');
@@ -163,6 +167,15 @@ export default function ClientLogosPage() {
   };
 
   const featuredCount = clients.filter((c) => c.isFeatured).length;
+  const filteredClients = clients.filter((item) => {
+    if (showcaseFilter === 'featured' && !item.isFeatured) return false;
+    if (showcaseFilter === 'swiper' && item.isFeatured) return false;
+    if (searchQuery.trim()) {
+      const term = searchQuery.trim().toLowerCase();
+      return (item.name || '').toLowerCase().includes(term);
+    }
+    return true;
+  });
 
   return (
     <>
@@ -225,6 +238,54 @@ export default function ClientLogosPage() {
         </form>
       </div>
 
+      {/* SEARCH & FILTER TOOLBAR */}
+      <div className="card" style={{ padding: '16px', marginBottom: '24px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ flex: 1, minWidth: '240px', position: 'relative' }}>
+          <input
+            type="text"
+            placeholder="Search client logos by name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="input-field"
+            style={{ width: '100%', padding: '10px 36px 10px 14px', borderRadius: '8px', border: '1px solid var(--color-border)', fontSize: '0.9rem' }}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              style={{
+                position: 'absolute',
+                right: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                color: 'var(--color-text-muted)',
+                cursor: 'pointer',
+                fontSize: '1.1rem',
+                lineHeight: 1,
+                padding: '2px 6px',
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+        <div style={{ minWidth: '210px' }}>
+          <select
+            value={showcaseFilter}
+            onChange={(e) => setShowcaseFilter(e.target.value)}
+            className="input-field"
+            style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--color-border)', fontSize: '0.9rem' }}
+          >
+            <option value="all">All Logos ({clients.length})</option>
+            <option value="featured">Main Showcase ({featuredCount})</option>
+            <option value="swiper">Bottom Swiper ({clients.length - featuredCount})</option>
+          </select>
+        </div>
+      </div>
+
       {loading ? (
         <div className="card" style={{ padding: '32px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
           Loading Client Logos...
@@ -233,9 +294,23 @@ export default function ClientLogosPage() {
         <div className="card" style={{ padding: '32px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
           No client logos in the database. Add corporate partner brand logos to showcase on the marquee.
         </div>
+      ) : filteredClients.length === 0 ? (
+        <div className="card" style={{ padding: '32px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
+          <p style={{ marginBottom: '12px' }}>No client logos match your search or filter.</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setSearchQuery('');
+              setShowcaseFilter('all');
+            }}
+          >
+            Reset Search &amp; Filter
+          </button>
+        </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '20px' }}>
-          {clients.map((item) => {
+          {filteredClients.map((item) => {
             const imgSrc = getMediaUrl(item.logoUrl, '/logo.png');
 
             return (
