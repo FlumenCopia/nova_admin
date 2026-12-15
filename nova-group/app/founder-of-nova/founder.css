@@ -1025,13 +1025,13 @@ button {
 
 .pill-number {
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .pill-suffix {
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 500;
   color: var(--primary);
 }
 
