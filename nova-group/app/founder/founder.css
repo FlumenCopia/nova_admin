@@ -11,22 +11,22 @@
   --bg-card: #FFFFFF;
   --bg-card-subtle: #F3F4F6;
   --bg-dark-card: #181D24;
-  
+
   --text-primary: #0F172A;
   --text-secondary: #64748B;
   --text-muted: #94A3B8;
-  
+
   /* Signature NOVA Innovations Crimson Red */
   --primary: #E51B24;
   --primary-hover: #C4141B;
   --primary-subtle: rgba(229, 27, 36, 0.08);
-  
+
   --border-light: #E2E8F0;
   --border-subtle: #F1F5F9;
-  
+
   /* Typography */
   --font-main: 'Poppins', sans-serif;
-  
+
   /* Shadows */
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.03);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.05);
@@ -39,7 +39,7 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
   --radius-pill: 9999px;
-  
+
   --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -51,7 +51,7 @@
   --bg-card: #1D2636;
   --bg-card-subtle: #242F42;
   --bg-dark-card: #0A0D14;
-  
+
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
   --text-muted: #64748B;
@@ -60,7 +60,9 @@
 }
 
 /* --- Base Reset --- */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -265,7 +267,8 @@ button {
   color: var(--text-secondary);
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover,
+.nav-link.active {
   color: var(--primary);
   font-weight: 600;
 }
@@ -402,12 +405,14 @@ button {
   transition: color 0.2s ease;
 }
 
-.drawer-link:hover, .drawer-link.active {
+.drawer-link:hover,
+.drawer-link.active {
   background-color: var(--primary-subtle);
   color: var(--primary);
 }
 
-.drawer-link:hover i, .drawer-link.active i {
+.drawer-link:hover i,
+.drawer-link.active i {
   color: var(--primary);
 }
 
@@ -700,6 +705,7 @@ button {
     grid-template-columns: 1fr;
     gap: 24px;
   }
+
   .founder-portrait-img {
     height: 360px;
   }
@@ -996,7 +1002,9 @@ button {
   border-radius: 50%;
 }
 
-.dot-red { background-color: var(--primary); }
+.dot-red {
+  background-color: var(--primary);
+}
 
 .overview-title {
   font-size: clamp(1.8rem, 2.7vw, 2.3rem);
@@ -1231,9 +1239,20 @@ button {
   border: 1px solid var(--border-light);
 }
 
-.rc-1 { width: 34px; height: 34px; }
-.rc-2 { width: 48px; height: 48px; }
-.rc-3 { width: 64px; height: 64px; }
+.rc-1 {
+  width: 34px;
+  height: 34px;
+}
+
+.rc-2 {
+  width: 48px;
+  height: 48px;
+}
+
+.rc-3 {
+  width: 64px;
+  height: 64px;
+}
 
 .radar-center {
   z-index: 2;
@@ -1262,10 +1281,10 @@ button {
 
 .partners-title {
   color: var(--primary);
-  font-weight: 700;
+  font-weight: 400;
   text-transform: uppercase;
-  font-size: 0.85rem;
-  letter-spacing: 0.09em;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
   display: inline-block;
 }
 
@@ -1323,10 +1342,10 @@ button {
 }
 
 .partners-swiper-label {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--text-secondary);
 }
 
@@ -1661,7 +1680,8 @@ button {
   object-fit: cover;
 }
 
-.thumb-item.active, .thumb-item:hover {
+.thumb-item.active,
+.thumb-item:hover {
   opacity: 1;
   border-color: var(--primary);
   transform: translateY(-2px);
@@ -1672,18 +1692,22 @@ button {
   .slide-image-wrapper {
     height: 460px;
   }
+
   .slide-caption-card {
     left: 12px;
     right: 12px;
     bottom: 12px;
     padding: 14px 18px;
   }
+
   .slide-title {
     font-size: 1.15rem;
   }
+
   .swipe-nav-btn.prev {
     left: 8px;
   }
+
   .swipe-nav-btn.next {
     right: 8px;
   }
@@ -1790,8 +1814,14 @@ button {
   font-size: 0.75rem;
 }
 
-.project-date { color: var(--text-muted); }
-.project-roi { color: var(--primary); font-weight: 600; }
+.project-date {
+  color: var(--text-muted);
+}
+
+.project-roi {
+  color: var(--primary);
+  font-weight: 600;
+}
 
 .project-title {
   font-size: 1.02rem;
@@ -2277,9 +2307,12 @@ button {
 
 /* Media Queries & Mobile Responsive System */
 @media (max-width: 1024px) {
-  .nav-menu, .nav-cta {
+
+  .nav-menu,
+  .nav-cta {
     display: none !important;
   }
+
   .mobile-toggle {
     display: flex !important;
   }
@@ -2386,8 +2419,13 @@ button {
     font-size: 0.95rem;
   }
 
-  .swipe-nav-btn.prev { left: 8px; }
-  .swipe-nav-btn.next { right: 8px; }
+  .swipe-nav-btn.prev {
+    left: 8px;
+  }
+
+  .swipe-nav-btn.next {
+    right: 8px;
+  }
 
   .director-quote-card {
     flex-direction: column;
@@ -2411,6 +2449,7 @@ button {
 }
 
 @media (max-width: 480px) {
+
   .services-cards-grid,
   .footer-grid,
   .mosaic-bottom-row {

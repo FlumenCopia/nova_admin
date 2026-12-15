@@ -1262,10 +1262,10 @@ button {
 
 .partners-title {
   color: var(--primary);
-  font-weight: 700;
+  font-weight: 400;
   text-transform: uppercase;
-  font-size: 0.85rem;
-  letter-spacing: 0.09em;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
   display: inline-block;
 }
 
@@ -1323,10 +1323,10 @@ button {
 }
 
 .partners-swiper-label {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--text-secondary);
 }
 
