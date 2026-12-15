@@ -20,8 +20,9 @@ export default function ClientsMarquee({
   const scrollLeftRef = useRef(0);
 
   const activeClients = (clients || []).filter((c) => c.isActive !== false);
-  const mainLogos = activeClients.slice(0, MAIN_LOGOS_LIMIT);
-  const moreLogos = activeClients.slice(MAIN_LOGOS_LIMIT);
+  const markedLogos = activeClients.filter((c) => c.isFeatured);
+  const mainLogos = markedLogos.length > 0 ? markedLogos : activeClients.slice(0, MAIN_LOGOS_LIMIT);
+  const moreLogos = markedLogos.length > 0 ? activeClients.filter((c) => !c.isFeatured) : activeClients.slice(MAIN_LOGOS_LIMIT);
 
   useEffect(() => {
     if (moreLogos.length === 0) return;

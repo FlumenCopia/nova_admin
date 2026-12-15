@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getAllClientsAdmin,
   createClientLogo,
+  updateClientLogo,
   deleteClientLogo,
 } = require('../controllers/clientController');
 const { requireAuth } = require('../middleware/authMiddleware');
@@ -13,6 +14,8 @@ router.use(requireAuth);
 
 router.get('/', getAllClientsAdmin);
 router.post('/', uploadSingle, processClientLogoImage, createClientLogo);
+router.put('/:id', validateObjectId('id'), updateClientLogo);
+router.patch('/:id', validateObjectId('id'), updateClientLogo);
 router.delete('/:id', validateObjectId('id'), deleteClientLogo);
 
 module.exports = router;

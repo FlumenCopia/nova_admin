@@ -13,6 +13,7 @@ export interface ClientItem {
   logoUrl?: string;
   file?: string;
   isActive?: boolean;
+  isFeatured?: boolean;
 }
 
 export interface GallerySlide {

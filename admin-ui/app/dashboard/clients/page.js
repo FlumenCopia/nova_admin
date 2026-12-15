@@ -18,9 +18,11 @@ export default function ClientLogosPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [name, setName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [isFeatured, setIsFeatured] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [togglingId, setTogglingId] = useState(null);
 
   useEffect(() => {
     fetchClients();
@@ -88,6 +90,7 @@ export default function ClientLogosPage() {
       if (selectedFile) {
         const formData = new FormData();
         formData.append('name', name);
+        formData.append('isFeatured', String(isFeatured));
         formData.append('image', selectedFile);
         res = await apiFetch('/admin/clients', {
           method: 'POST',
@@ -96,7 +99,7 @@ export default function ClientLogosPage() {
       } else {
         res = await apiFetch('/admin/clients', {
           method: 'POST',
-          body: JSON.stringify({ name, logoUrl }),
+          body: JSON.stringify({ name, logoUrl, isFeatured }),
         });
       }
 
@@ -105,6 +108,7 @@ export default function ClientLogosPage() {
         setIsModalOpen(false);
         setName('');
         setLogoUrl('');
+        setIsFeatured(false);
         setSelectedFile(null);
         setPreviewUrl('');
         fetchClients();
@@ -115,6 +119,33 @@ export default function ClientLogosPage() {
       setToastMsg(err.message || 'Failed to add client logo.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleToggleFeatured = async (item) => {
+    const nextVal = !item.isFeatured;
+    setTogglingId(item.id);
+    try {
+      const res = await apiFetch(`/admin/clients/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ isFeatured: nextVal }),
+      });
+      if (res.success) {
+        setClients((prev) =>
+          prev.map((c) => (c.id === item.id ? { ...c, isFeatured: nextVal } : c))
+        );
+        setToastMsg(
+          nextVal
+            ? `"${item.name}" marked for Main Showcase grid.`
+            : `"${item.name}" moved to bottom swiper.`
+        );
+      } else {
+        setToastMsg(res.message || 'Failed to update client logo.');
+      }
+    } catch (err) {
+      setToastMsg('Error updating showcase status.');
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -131,6 +162,8 @@ export default function ClientLogosPage() {
     }
   };
 
+  const featuredCount = clients.filter((c) => c.isFeatured).length;
+
   return (
     <>
       <Toast message={toastMsg} onClose={() => setToastMsg('')} />
@@ -139,7 +172,7 @@ export default function ClientLogosPage() {
         <div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Client & Partner Logos</h1>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
-            Manage corporate brand partner logos displayed in the live website marquee ({clients.length} active logos)
+            {clients.length} total logos • <strong>{featuredCount}</strong> marked for Main Showcase grid (unmarked logos appear in bottom swiper)
           </p>
         </div>
 
@@ -217,6 +250,7 @@ export default function ClientLogosPage() {
                   justifyContent: 'space-between',
                   borderRadius: '14px',
                   boxShadow: 'var(--shadow-sm)',
+                  border: item.isFeatured ? '2px solid #dc2626' : '1px solid var(--color-border)',
                 }}
               >
                 {/* Logo Display Container */}
@@ -232,6 +266,24 @@ export default function ClientLogosPage() {
                     borderBottom: '1px solid var(--color-border)',
                   }}
                 >
+                  {item.isFeatured && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '8px',
+                        right: '8px',
+                        background: '#dc2626',
+                        color: '#ffffff',
+                        fontSize: '0.65rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                        padding: '3px 8px',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      MAIN SHOWCASE
+                    </span>
+                  )}
                   <img
                     src={imgSrc}
                     alt={item.name}
@@ -259,6 +311,25 @@ export default function ClientLogosPage() {
                   <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={item.name}>
                     {item.name}
                   </h3>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFeatured(item)}
+                    disabled={togglingId === item.id}
+                    className={item.isFeatured ? 'btn-primary' : 'btn-secondary'}
+                    style={{
+                      width: '100%',
+                      justifyContent: 'center',
+                      fontSize: '0.8rem',
+                      padding: '6px 12px',
+                    }}
+                  >
+                    {togglingId === item.id
+                      ? 'Updating...'
+                      : item.isFeatured
+                      ? '★ Marked in Main Showcase'
+                      : '☆ Mark for Main Showcase'}
+                  </button>
 
                   <button
                     onClick={() => handleDelete(item.id)}
@@ -315,6 +386,19 @@ export default function ClientLogosPage() {
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder="https://example.com/logo.png"
             />
+          </div>
+
+          <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px' }}>
+            <input
+              id="client-is-featured"
+              type="checkbox"
+              checked={isFeatured}
+              onChange={(e) => setIsFeatured(e.target.checked)}
+              style={{ width: '16px', height: '16px', accentColor: '#dc2626', cursor: 'pointer' }}
+            />
+            <label htmlFor="client-is-featured" style={{ fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer' }}>
+              Mark for Main Showcase Grid (top fixed section)
+            </label>
           </div>
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>

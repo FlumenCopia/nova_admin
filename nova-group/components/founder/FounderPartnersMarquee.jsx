@@ -22,6 +22,7 @@ export default function FounderPartnersMarquee() {
             id: item._id || item.id || item.name,
             name: item.name,
             src: getMediaUrl(item.logoUrl, '/logo.png'),
+            isFeatured: Boolean(item.isFeatured),
           }));
           setLogos(mapped);
         } else {
@@ -36,8 +37,9 @@ export default function FounderPartnersMarquee() {
     fetchDynamicLogos();
   }, []);
 
-  const mainLogos = logos.slice(0, MAIN_LOGOS_LIMIT);
-  const moreLogos = logos.slice(MAIN_LOGOS_LIMIT);
+  const markedLogos = logos.filter((logo) => logo.isFeatured);
+  const mainLogos = markedLogos.length > 0 ? markedLogos : logos.slice(0, MAIN_LOGOS_LIMIT);
+  const moreLogos = markedLogos.length > 0 ? logos.filter((logo) => !logo.isFeatured) : logos.slice(MAIN_LOGOS_LIMIT);
 
   useEffect(() => {
     if (moreLogos.length === 0) return;
